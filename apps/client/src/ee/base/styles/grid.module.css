@@ -13,8 +13,6 @@
   top: var(--sticky-band-top, 0);
   z-index: 10;
   background-color: var(--mantine-color-body);
-  border-bottom: 1px solid
-    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4));
 }
 
 .headerGrid {
@@ -81,6 +79,8 @@
   display: contents;
 }
 
+/* The rule under the header sits on the cells, not on the band, so it stops
+ * at the last column with the rows instead of running to the viewport edge. */
 .headerCell {
   position: relative;
   display: flex;
@@ -96,6 +96,8 @@
     var(--mantine-color-dark-6)
   );
   border-right: 1px solid
+    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4));
+  border-bottom: 1px solid
     light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4));
   user-select: none;
   white-space: nowrap;
@@ -212,10 +214,10 @@
   outline: none;
 }
 
-/* No `.cell:last-child { border-right: none }`: the body grid always carries
- * a trailing flexible filler track, so the last column cell is never at the
- * table's right edge. Its right border stays as the column divider (matching
- * the header), which would otherwise go missing for the last column. */
+/* No `.cell:last-child { border-right: none }`: the body grid keeps the
+ * add-column track after the last property, so the last column cell is never
+ * at the table's right edge. Its right border stays as the column divider
+ * (matching the header), which would otherwise go missing for it. */
 
 .cellPinned {
   /* See .headerCellPinned for the rationale on the negative pad-left.
@@ -728,7 +730,6 @@
 .ghostRow {
   cursor: pointer;
   width: max-content;
-  min-width: 100%;
 }
 
 .popoverAnchor {

@@ -462,10 +462,6 @@ export function GridContainer({
   );
 
   const showGhostRows = rows.length === 0 && !isFiltered;
-  // Append a flexible trailing track so every row spans the full width.
-  // minmax(0, 1fr) collapses to 0 when columns overflow the viewport and
-  // fills remaining width otherwise. The header grid keeps the plain template.
-  const bodyGridTemplateColumns = `${gridTemplateColumns} minmax(0, 1fr)`;
 
   const handleAddRow = useCallback(() => {
     onAddRow?.();
@@ -525,7 +521,7 @@ export function GridContainer({
             onFocus={handleGridFocus}
             style={
               {
-                "--base-grid-cols": bodyGridTemplateColumns,
+                "--base-grid-cols": gridTemplateColumns,
               } as React.CSSProperties
             }
           >
@@ -536,7 +532,9 @@ export function GridContainer({
                 virtualizer.containerRef(node);
               }}
               role="rowgroup"
-              style={{ width: totalColumnsWidth, minWidth: "100%" }}
+              // The rows are exactly as wide as the columns: the table stops
+              // at its last column instead of stretching to the viewport.
+              style={{ width: totalColumnsWidth }}
             >
               {virtualItems.map((virtualRow) => {
                 const row = rows[virtualRow.index];

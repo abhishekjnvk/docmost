@@ -156,6 +156,40 @@ describe("GridContainer and the cell in edit mode", () => {
   });
 });
 
+describe("GridContainer layout", () => {
+  const pxFrom = (template: string) =>
+    Array.from(template.matchAll(/([0-9.]+)px/g)).reduce(
+      (sum, match) => sum + Number(match[1]),
+      0,
+    );
+
+  it("ends the rows at the last column instead of stretching them to the viewport", () => {
+    render(ui([row("r1")]));
+    const grid = screen.getByRole("grid");
+    const template = grid.style.getPropertyValue("--base-grid-cols");
+    const rowGroup = grid.querySelector<HTMLElement>('[role="rowgroup"]')!;
+
+    // No flexible filler track after the columns...
+    expect(template).not.toContain("fr");
+    expect(pxFrom(template)).toBeGreaterThan(0);
+    // ...and the row box is exactly as wide as the columns it holds, so the
+    // row borders and hover highlight stop where the last column ends.
+    expect(rowGroup.style.width).toBe(`${pxFrom(template)}px`);
+    expect(rowGroup.style.minWidth).toBe("");
+  });
+
+  it("gives the header and the rows the same column template", () => {
+    render(ui([row("r1")]));
+    const grid = screen.getByRole("grid");
+    const header = document.querySelector<HTMLElement>(
+      '[class*="headerGrid"]',
+    )!;
+    expect(header.style.gridTemplateColumns).toBe(
+      grid.style.getPropertyValue("--base-grid-cols"),
+    );
+  });
+});
+
 describe("GridContainer and Delete on a focused cell", () => {
   it("clearing a relation cell sends no row update", () => {
     const relation = {
