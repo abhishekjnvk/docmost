@@ -1,10 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { generateJitteredKeyBetween } from "fractional-indexing-jittered";
 import { dropTargetForElements } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 import { type IBase, type IBaseProperty, type IBaseRow, type IBaseView, type FilterGroup, type KanbanColumn as KanbanColumnType, KANBAN_CARD_DRAG_TYPE } from "@/ee/base/types/base.types";
 import { buildColumnFilter } from "@/ee/base/services/kanban-column-filter";
 import { formatKanbanCount } from "@/ee/base/services/format-kanban-count";
+import {
+  KANBAN_COLUMN_MAX_WIDTH,
+  KANBAN_COLUMN_MIN_WIDTH,
+  resolveKanbanColumnWidth,
+} from "@/ee/base/services/kanban-column-width";
 import { useKanbanColumnAutoScroll } from "@/ee/base/hooks/use-kanban-autoscroll";
+import { useKanbanColumnResize } from "@/ee/base/hooks/use-kanban-column-resize";
 import { useBaseRowsQuery } from "@/ee/base/queries/base-row-query";
 import { useKanbanCreateCardMutation } from "@/ee/base/queries/base-row-query";
 import { KanbanColumnHeader } from "@/ee/base/components/kanban/kanban-column-header";
@@ -23,6 +30,7 @@ type KanbanColumnProps = {
   canEdit: boolean;
   onOpenRow: (rowId: string) => void;
   onHide: (columnKey: string) => void;
+  onResize: (columnKey: string, width: number | null) => void;
   registerCardRef: (rowId: string, columnKey: string, el: HTMLDivElement | null) => void;
   registerColumnRows: (columnKey: string, rows: IBaseRow[]) => void;
 };
@@ -38,13 +46,23 @@ export function KanbanColumn({
   canEdit,
   onOpenRow,
   onHide,
+  onResize,
   registerCardRef,
   registerColumnRows,
 }: KanbanColumnProps) {
+  const { t } = useTranslation();
   const filter = useMemo(
     () => buildColumnFilter(viewFilter, groupByPropertyId, column.key),
     [viewFilter, groupByPropertyId, column.key],
   );
+
+  const { width, isResizing, beginResize, onKeyDown, resizeBy, resetWidth } =
+    useKanbanColumnResize({
+      columnKey: column.key,
+      width: resolveKanbanColumnWidth(view.config, column.key),
+      enabled: canEdit,
+      onResize,
+    });
 
   const rowsQuery = useBaseRowsQuery(pageId, filter, undefined);
   const createCard = useKanbanCreateCardMutation();
@@ -137,15 +155,22 @@ export function KanbanColumn({
   );
 
   return (
-    <div className={classes.column} data-column-key={column.key}>
+    <div
+      className={classes.column}
+      data-column-key={column.key}
+      style={{ width }}
+    >
       <KanbanColumnHeader
         column={column}
         pageId={pageId}
         property={groupByProperty}
         count={count}
         canEdit={canEdit}
+        width={width}
         onHide={() => onHide(column.key)}
         onAddCard={() => addCard("top")}
+        onResizeBy={resizeBy}
+        onResetWidth={resetWidth}
       />
       <div className={classes.cardList} ref={listRef} onScroll={onScroll}>
         {rows.map((row) => (
@@ -161,6 +186,22 @@ export function KanbanColumn({
         ))}
         {canEdit && <KanbanAddCardButton onAddCard={() => addCard("bottom")} />}
       </div>
+      {canEdit && (
+        <div
+          className={classes.columnResizeHandle}
+          role="separator"
+          aria-orientation="vertical"
+          aria-label={t("Resize column")}
+          aria-valuenow={width}
+          aria-valuemin={KANBAN_COLUMN_MIN_WIDTH}
+          aria-valuemax={KANBAN_COLUMN_MAX_WIDTH}
+          data-resizing={isResizing || undefined}
+          tabIndex={0}
+          onPointerDown={beginResize}
+          onKeyDown={onKeyDown}
+          onDoubleClick={resetWidth}
+        />
+      )}
     </div>
   );
 }

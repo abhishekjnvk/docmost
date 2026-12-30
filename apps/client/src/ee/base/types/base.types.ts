@@ -271,6 +271,7 @@ export type ViewConfig = {
   groupByPropertyId?: string;
   hiddenChoiceIds?: string[];
   choiceOrder?: string[];
+  columnWidths?: Record<string, number>;
   form?: FormConfig;
   calendar?: CalendarViewConfig;
   timeline?: TimelineViewConfig;

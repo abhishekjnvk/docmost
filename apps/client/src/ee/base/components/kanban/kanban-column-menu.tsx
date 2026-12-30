@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActionIcon, Popover, Stack } from "@mantine/core";
-import { IconDots, IconEyeOff, IconSettings } from "@tabler/icons-react";
+import { ActionIcon, Divider, Popover, Stack } from "@mantine/core";
+import {
+  IconChevronLeft,
+  IconChevronRight,
+  IconDots,
+  IconEyeOff,
+  IconRestore,
+  IconSettings,
+} from "@tabler/icons-react";
 import { useAtom } from "jotai";
 import {
   propertyMenuCloseRequestAtomFamily,
@@ -10,6 +17,12 @@ import {
 import { IBaseProperty } from "@/ee/base/types/base.types";
 import { isPropertyConverting } from "@/ee/base/property-types/property-type.registry";
 import {
+  KANBAN_COLUMN_MAX_WIDTH,
+  KANBAN_COLUMN_MIN_WIDTH,
+  KANBAN_COLUMN_WIDTH,
+  KANBAN_COLUMN_WIDTH_STEP,
+} from "@/ee/base/services/kanban-column-width";
+import {
   MenuItem,
   PropertyMenuContent,
 } from "@/ee/base/components/property/property-menu";
@@ -17,10 +30,20 @@ import {
 type KanbanColumnMenuProps = {
   property: IBaseProperty;
   pageId: string;
+  width: number;
   onHide: () => void;
+  onResizeBy: (delta: number) => void;
+  onResetWidth: () => void;
 };
 
-export function KanbanColumnMenu({ property, pageId, onHide }: KanbanColumnMenuProps) {
+export function KanbanColumnMenu({
+  property,
+  pageId,
+  width,
+  onHide,
+  onResizeBy,
+  onResetWidth,
+}: KanbanColumnMenuProps) {
   const { t } = useTranslation();
   const [opened, setOpened] = useState(false);
   const [view, setView] = useState<"menu" | "property">("menu");
@@ -103,6 +126,28 @@ export function KanbanColumnMenu({ property, pageId, onHide }: KanbanColumnMenuP
                 onHide();
               }}
             />
+            <Divider my={4} />
+            {width > KANBAN_COLUMN_MIN_WIDTH && (
+              <MenuItem
+                icon={<IconChevronLeft size={14} />}
+                label={t("Narrower")}
+                onClick={() => onResizeBy(-KANBAN_COLUMN_WIDTH_STEP)}
+              />
+            )}
+            {width < KANBAN_COLUMN_MAX_WIDTH && (
+              <MenuItem
+                icon={<IconChevronRight size={14} />}
+                label={t("Wider")}
+                onClick={() => onResizeBy(KANBAN_COLUMN_WIDTH_STEP)}
+              />
+            )}
+            {width !== KANBAN_COLUMN_WIDTH && (
+              <MenuItem
+                icon={<IconRestore size={14} />}
+                label={t("Reset width")}
+                onClick={onResetWidth}
+              />
+            )}
           </Stack>
         ) : (
           <PropertyMenuContent

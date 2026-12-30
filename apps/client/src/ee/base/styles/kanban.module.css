@@ -58,6 +58,48 @@
   opacity: 0.4;
 }
 
+/* A grab strip straddling the gap on the column's right edge. */
+.columnResizeHandle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -6px;
+  z-index: 1;
+  width: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+/* Inset from the rounded corners so the rule reads as an edge, not a border. */
+.columnResizeHandle::after {
+  content: "";
+  width: 2px;
+  height: calc(100% - 20px);
+  border-radius: 2px;
+  background: transparent;
+  transition: background-color 120ms ease;
+}
+
+/* The edge shows once its column is hovered, so the grab strip is findable
+   without hunting for the exact 12px it covers. */
+.column:hover .columnResizeHandle::after {
+  background: light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+}
+
+/* Hovering, focusing or dragging the strip itself turns it the primary color. */
+.column .columnResizeHandle:hover::after,
+.column .columnResizeHandle:focus-visible::after,
+.column .columnResizeHandle[data-resizing]::after {
+  background: var(--mantine-primary-color-5);
+}
+
+.columnResizeHandle:focus-visible {
+  outline: none;
+}
+
 .columnDragHandle {
   display: flex;
   align-items: center;

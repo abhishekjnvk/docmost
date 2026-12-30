@@ -17,11 +17,25 @@ type KanbanColumnHeaderProps = {
   property: IBaseProperty | undefined;
   count?: string;
   canEdit: boolean;
+  width: number;
   onHide: () => void;
   onAddCard: () => void;
+  onResizeBy: (delta: number) => void;
+  onResetWidth: () => void;
 };
 
-export function KanbanColumnHeader({ column, pageId, property, count, canEdit, onHide, onAddCard }: KanbanColumnHeaderProps) {
+export function KanbanColumnHeader({
+  column,
+  pageId,
+  property,
+  count,
+  canEdit,
+  width,
+  onHide,
+  onAddCard,
+  onResizeBy,
+  onResetWidth,
+}: KanbanColumnHeaderProps) {
   const { t } = useTranslation();
   const dotColor = column.color
     ? choiceColor(column.color).color as string
@@ -57,7 +71,14 @@ export function KanbanColumnHeader({ column, pageId, property, count, canEdit, o
       {canEdit && (
         <>
           {property && (
-            <KanbanColumnMenu property={property} pageId={pageId} onHide={onHide} />
+            <KanbanColumnMenu
+              property={property}
+              pageId={pageId}
+              width={width}
+              onHide={onHide}
+              onResizeBy={onResizeBy}
+              onResetWidth={onResetWidth}
+            />
           )}
           <ActionIcon variant="subtle" size="sm" color="gray" aria-label={t("Add card")} onClick={onAddCard}>
             <IconPlus size={14} />

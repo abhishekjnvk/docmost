@@ -12,6 +12,7 @@ import { useKanbanColumns } from "@/ee/base/hooks/use-kanban-columns";
 import { useUpdateViewMutation } from "@/ee/base/queries/base-view-query";
 import { useKanbanMoveCardMutation } from "@/ee/base/queries/base-row-query";
 import { buildColumnFilter } from "@/ee/base/services/kanban-column-filter";
+import { withKanbanColumnWidth } from "@/ee/base/services/kanban-column-width";
 import { resolveCardDrop } from "@/ee/base/hooks/use-kanban-card-drop";
 import { useKanbanBoardAutoScroll } from "@/ee/base/hooks/use-kanban-autoscroll";
 import { useRowDetailModal } from "@/ee/base/hooks/use-row-detail-modal";
@@ -64,6 +65,17 @@ export function BaseKanban({ base, view, pageId, embedded, editable, viewFilter 
       updateView.mutate({ viewId: view.id, pageId, config: { hiddenChoiceIds: next } });
     },
     [updateView, view.id, view.config?.hiddenChoiceIds, pageId],
+  );
+
+  const resizeColumn = useCallback(
+    (key: string, width: number | null) => {
+      updateView.mutate({
+        viewId: view.id,
+        pageId,
+        config: { columnWidths: withKanbanColumnWidth(view.config, key, width) },
+      });
+    },
+    [updateView, view.id, view.config, pageId],
   );
 
   const onCardDropRef = useRef<(args: {
@@ -205,6 +217,7 @@ export function BaseKanban({ base, view, pageId, embedded, editable, viewFilter 
           canEdit={editable}
           onOpenRow={handleOpenRow}
           onHide={hideColumn}
+          onResize={resizeColumn}
           registerCardRef={registerCardRef}
           registerColumnRows={registerColumnRows}
         />
