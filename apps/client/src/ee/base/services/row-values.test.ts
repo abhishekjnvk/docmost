@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isEmptyCellValue, rowHasValues } from "./row-values";
+import { isEmptyCellValue, rowHasTitle, rowHasValues } from "./row-values";
 
 describe("isEmptyCellValue", () => {
   it("treats an absent value and a blank string as nothing", () => {
@@ -38,5 +38,22 @@ describe("rowHasValues", () => {
 
   it("counts any other field, even with no title", () => {
     expect(rowHasValues({ cells: { status: "todo" } })).toBe(true);
+  });
+});
+
+describe("rowHasTitle", () => {
+  it("keeps a named record", () => {
+    expect(rowHasTitle({ cells: { title: "Launch" } }, "title")).toBe(true);
+  });
+
+  it("drops a record whose title was cleared", () => {
+    expect(rowHasTitle({ cells: { title: "", due: { start: "2026-12-01" } } }, "title")).toBe(false);
+    expect(rowHasTitle({ cells: { title: "   " } }, "title")).toBe(false);
+    expect(rowHasTitle({ cells: { due: { start: "2026-12-01" } } }, "title")).toBe(false);
+    expect(rowHasTitle({ cells: {} }, "title")).toBe(false);
+  });
+
+  it("keeps every record when the base names no title property", () => {
+    expect(rowHasTitle({ cells: {} }, undefined)).toBe(true);
   });
 });

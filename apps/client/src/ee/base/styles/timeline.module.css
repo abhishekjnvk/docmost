@@ -534,9 +534,8 @@
   position: absolute;
   top: calc((var(--timeline-row-height) - var(--timeline-bar-height)) / 2);
   height: var(--timeline-bar-height);
-  /* The bar grows to the label it carries, so a short task still shows its
-     fields; the cap keeps it inside the canvas. */
-  min-width: max-content;
+  /* The box is exactly the dates it stands for, never wider: a task that does
+     not fit its label shows the label outside the box instead. */
   max-width: 100%;
   background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-6));
   border: 1px solid light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4));
@@ -727,14 +726,16 @@
 }
 
 .barLabelLayer {
-  /* In the bar's flow, so the label contributes width to the bar; whatever
-     still does not fit is clipped at the bar's edge. */
-  position: static;
+  /* Out of the bar's flow, so the label never widens the box it sits on: a
+     short task keeps its dates and the label spills past its right edge. The
+     width is set inline, to the room between the bar's start and the end of the
+     track, which is also the room a pinned label has to slide within. */
+  position: absolute;
+  top: 0;
+  left: 0;
   display: flex;
   align-items: center;
-  width: auto;
   height: 100%;
-  overflow: clip;
   pointer-events: none;
 }
 

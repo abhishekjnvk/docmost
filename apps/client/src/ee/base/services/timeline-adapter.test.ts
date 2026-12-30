@@ -72,7 +72,7 @@ describe("readTimelineRange", () => {
     expect(readTimelineRange(row({}), source, "UTC")).toBeNull();
   });
 
-  it("reads a datetime range in the zone and defaults to one hour", () => {
+  it("reads a datetime range in the zone, and one date alone covers its day", () => {
     const dt: TimelineDateSource = { start: dateProp("d", "datetime") };
     const range = readTimelineRange(
       row({ d: { start: "2026-11-28T08:00:00.000Z", end: "2026-11-28T10:30:00.000Z" } }),
@@ -80,8 +80,12 @@ describe("readTimelineRange", () => {
       BERLIN,
     );
     expect(range).toEqual({ startDay: wallToDay("2026-11-28 09:00"), endDay: wallToDay("2026-11-28 11:30") });
+    // no end: the day the time falls on, not an hour-wide line on it
     const open = readTimelineRange(row({ d: { start: "2026-11-28T08:00:00.000Z" } }), dt, BERLIN);
-    expect(open?.endDay).toBeCloseTo(wallToDay("2026-11-28 10:00"), 9);
+    expect(open).toEqual({
+      startDay: wallToDay("2026-11-28 00:00"),
+      endDay: wallToDay("2026-11-28 00:00") + 1,
+    });
   });
 
   it("reads the end from a separate property, inclusive for dates", () => {
@@ -97,7 +101,11 @@ describe("readTimelineRange", () => {
   it("reads createdAt through the system accessor and is read only", () => {
     const created: TimelineDateSource = { start: prop("c", "createdAt") };
     const range = readTimelineRange(row({}), created, "UTC");
-    expect(range?.startDay).toBeCloseTo(wallToDay("2026-11-05 10:00"), 9);
+    // one instant, so the row stands for the day it falls on
+    expect(range).toEqual({
+      startDay: wallToDay("2026-11-05 00:00"),
+      endDay: wallToDay("2026-11-05 00:00") + 1,
+    });
     expect(isTimelineSourceEditable(created)).toBe(false);
   });
 });
@@ -172,11 +180,12 @@ describe("rangeToCells", () => {
   it("writes fresh datetime cells for an undated row", () => {
     const dt: TimelineDateSource = { start: dateProp("d", "datetime") };
     const nine = wallToDay("2026-11-28 09:00");
-    expect(rangeToCells({ startDay: nine, endDay: nine + 1 / 24 }, row({}), dt, BERLIN)).toEqual({
+    // a whole day is the default, so it stores the start alone
+    expect(rangeToCells({ startDay: nine, endDay: nine + 1 }, row({}), dt, BERLIN)).toEqual({
       d: { start: "2026-11-28T08:00:00.000Z" },
     });
-    expect(rangeToCells({ startDay: nine, endDay: nine + 1 / 96 }, row({}), dt, BERLIN)).toEqual({
-      d: { start: "2026-11-28T08:00:00.000Z", end: "2026-11-28T08:15:00.000Z" },
+    expect(rangeToCells({ startDay: nine, endDay: nine + 1 / 24 }, row({}), dt, BERLIN)).toEqual({
+      d: { start: "2026-11-28T08:00:00.000Z", end: "2026-11-28T09:00:00.000Z" },
     });
   });
 
@@ -262,11 +271,14 @@ describe("rangeToCells", () => {
     const dt: TimelineDateSource = { start: dateProp("d", "datetime") };
     const r = row({ d: { start: "2026-10-24T07:00:00.000Z" } });
     const before = readTimelineRange(r, dt, BERLIN)!;
-    expect(dayToWall(before.startDay)).toBe("2026-10-24 09:00:00");
+    // the bar stands for the day; the clock time rides along, unannounced
+    expect(dayToWall(before.startDay)).toBe("2026-10-24 00:00:00");
     const moved = applyTimelineEdit(before, { mode: "move", deltaDays: 2 }, 1 / 24);
     const cells = rangeToCells(moved, r, dt, BERLIN)!;
+    // still 09:00 in Berlin, an hour further into UTC once the clocks changed
+    expect((cells.d as { start: string }).start).toBe("2026-10-26T08:00:00.000Z");
     const after = readTimelineRange(row(cells as Record<string, unknown>), dt, BERLIN)!;
-    expect(dayToWall(after.startDay)).toBe("2026-10-26 09:00:00");
+    expect(dayToWall(after.startDay)).toBe("2026-10-26 00:00:00");
   });
 });
 

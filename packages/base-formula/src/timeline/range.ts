@@ -26,8 +26,9 @@ export type TimelineRangeSource = {
 
 const MS_PER_DAY = 86_400_000;
 const SECONDS_PER_DAY = 86_400;
-const HOUR = 1 / 24;
 const EPSILON = 1e-9;
+/** The length of the "YYYY-MM-DD" head of a wall-clock string. */
+const YMD_LENGTH = 10;
 const WALL = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/;
 const WALL_STRING = /^(\d{4}-\d{2}-\d{2}) (\d{2}):(\d{2})(?::(\d{2}))?$/;
 
@@ -106,9 +107,13 @@ function partToDay(part: string, kind: DateKind, timeZone: string): number {
   return kind === "date" ? ymdToDay(part) : wallToDay(toWallString(part, timeZone));
 }
 
-function defaultLength(kind: DateKind): number {
-  return kind === "date" ? 1 : HOUR;
-}
+/**
+ * How much of the timeline a row covers when only its start is filled in: the
+ * day it names, for a date and for a date with a time alike. An hour-wide bar
+ * with no end of its own reads as a line on the zooms a timeline is worked in,
+ * and the record does say which day it falls on.
+ */
+const SINGLE_DATE_LENGTH = 1;
 
 export function readTimelineRangeFromValues(
   startValue: unknown,
@@ -129,12 +134,20 @@ export function readTimelineRangeFromValues(
       endKind = endRead?.kind ?? endKind;
     }
 
-    let endDay = startDay + defaultLength(startRead.kind);
-    if (endPart) {
-      const explicit = partToDay(endPart, endKind, timeZone) + (endKind === "date" ? 1 : 0);
-      if (explicit > startDay) endDay = explicit;
+    if (!endPart) {
+      // One date and no end: the row owns that day. A date with a time is
+      // pulled back to the start of its day so the bar sits on the day it
+      // names instead of running an hour across the middle of it.
+      const dayStart =
+        startRead.kind === "datetime" ? Math.floor(startDay) : startDay;
+      return { startDay: dayStart, endDay: dayStart + SINGLE_DATE_LENGTH };
     }
-    return { startDay, endDay };
+
+    const explicit = partToDay(endPart, endKind, timeZone) + (endKind === "date" ? 1 : 0);
+    return {
+      startDay,
+      endDay: explicit > startDay ? explicit : startDay + SINGLE_DATE_LENGTH,
+    };
   } catch (err) {
     if (err instanceof RangeError) return null;
     throw err;
@@ -171,6 +184,24 @@ function toNextCell(next: DateCell, current: DateCell | null, kind: DateKind): D
   return dateCellsEqual(cell, current) ? null : cell;
 }
 
+/**
+ * The part to store for the day a range starts on. A range that begins on a day
+ * boundary keeps the clock time the cell already holds: a single date covers
+ * its whole day, so dragging such a bar moves the day and leaves the hour put,
+ * and a 2 PM task does not quietly become midnight.
+ */
+function startPart(
+  day: number,
+  kind: DateKind,
+  current: DateCell | null,
+  timeZone: string,
+): string {
+  const part = dayToPart(day, kind, timeZone, false);
+  if (kind === "date" || !current) return part;
+  if (Math.abs(day - Math.floor(day)) > EPSILON) return part;
+  return fromWallString(dayToYmd(day) + toWallString(current.start, timeZone).slice(YMD_LENGTH), timeZone);
+}
+
 export function writeTimelineRangeToCells(
   range: TimelineRange,
   cells: Record<string, unknown>,
@@ -181,8 +212,9 @@ export function writeTimelineRangeToCells(
     const startRead = readCell(cells[source.start.id], source.start);
     if (!startRead) return null;
     const { cell: current, kind } = startRead;
-    const isDefaultLength = Math.abs(range.endDay - range.startDay - defaultLength(kind)) < EPSILON;
-    const start = dayToPart(range.startDay, kind, timeZone, false);
+    const isDefaultLength =
+      Math.abs(range.endDay - range.startDay - SINGLE_DATE_LENGTH) < EPSILON;
+    const start = startPart(range.startDay, kind, current, timeZone);
     const next: Record<string, unknown> = {};
 
     if (!source.end) {

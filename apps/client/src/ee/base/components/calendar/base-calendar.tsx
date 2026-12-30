@@ -51,6 +51,7 @@ import { useBaseEditable } from "@/ee/base/context/base-editable";
 import { useViewerDateContext } from "@/ee/base/hooks/use-viewer-date-context";
 import { useRowDetailModal } from "@/ee/base/hooks/use-row-detail-modal";
 import { rememberNewRow } from "@/ee/base/services/new-row-guard";
+import { rowHasTitle } from "@/ee/base/services/row-values";
 import { BaseRowDetailModal } from "@/ee/base/components/row-detail-modal/base-row-detail-modal";
 import { CalendarHeader } from "@/ee/base/components/calendar/calendar-header";
 import { CalendarMobileMonth, CalendarMonth } from "@/ee/base/components/calendar/calendar-month";
@@ -135,10 +136,16 @@ export function BaseCalendar({ base, view, pageId, embedded, viewFilter }: BaseC
     });
 
   const untitledLabel = t("Untitled");
+  // A record nobody has named yet would only draw as a blank "Untitled" chip
+  // over its day, so the grid leaves it out and keeps the title in the table.
+  const titledRows = useMemo(
+    () => rows.filter((row) => rowHasTitle(row, primaryPropertyId)),
+    [rows, primaryPropertyId],
+  );
   const events = useMemo(
     () =>
       dateProperty
-        ? toCalendarEvents(rows, {
+        ? toCalendarEvents(titledRows, {
             property: dateProperty,
             primaryPropertyId,
             window: calendarWindow,
@@ -147,7 +154,7 @@ export function BaseCalendar({ base, view, pageId, embedded, viewFilter }: BaseC
             color: theme.primaryColor,
           })
         : [],
-    [rows, dateProperty, primaryPropertyId, calendarWindow, viewer.timeZone, untitledLabel, theme.primaryColor],
+    [titledRows, dateProperty, primaryPropertyId, calendarWindow, viewer.timeZone, untitledLabel, theme.primaryColor],
   );
 
   const eventsByRowId = useMemo(

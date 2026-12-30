@@ -34,6 +34,7 @@ import { ViewFilterConfigPopover } from "@/ee/base/components/views/view-filter-
 import { ViewPropertyVisibility } from "@/ee/base/components/views/view-property-visibility";
 import { KanbanGroupByPicker } from "@/ee/base/components/kanban/kanban-group-by-picker";
 import { KanbanCardProperties } from "@/ee/base/components/kanban/kanban-card-properties";
+import { KanbanProperties } from "@/ee/base/components/kanban/kanban-properties";
 import { CalendarSettingsMenu } from "@/ee/base/components/calendar/calendar-settings-menu";
 import { TimelineSettingsMenu } from "@/ee/base/components/timeline/timeline-settings-menu";
 import { FormSettingsPopover } from "@/ee/base/components/form/form-settings-popover";
@@ -160,6 +161,25 @@ export function BaseToolbar({
       onDraftFiltersChange(filter);
     },
     [onDraftFiltersChange],
+  );
+
+  // A board keeps its own field list (`config.kanban.propertyIds`), while the
+  // other card views share the view's `visiblePropertyIds`: same menu, two
+  // storages, so picking card fields never moves the table's columns.
+  const CardPropertiesMenu = isKanban ? KanbanProperties : KanbanCardProperties;
+
+  const cardPropertiesTrigger = (
+    <Tooltip label={cardPropertiesLabel}>
+      <ActionIcon
+        aria-label={cardPropertiesLabel}
+        variant="subtle"
+        size="sm"
+        color="gray"
+        onClick={() => setCardPropertiesOpened((v) => !v)}
+      >
+        <IconAdjustments size={16} />
+      </ActionIcon>
+    </Tooltip>
   );
 
   return (
@@ -353,7 +373,7 @@ export function BaseToolbar({
         )}
 
         {showCardProperties && activeView && (
-          <KanbanCardProperties
+          <CardPropertiesMenu
             opened={cardPropertiesOpened}
             onClose={() => setCardPropertiesOpened(false)}
             base={base}
@@ -361,18 +381,8 @@ export function BaseToolbar({
             pageId={base.id}
             title={cardPropertiesLabel}
           >
-            <Tooltip label={cardPropertiesLabel}>
-              <ActionIcon
-                aria-label={cardPropertiesLabel}
-                variant="subtle"
-                size="sm"
-                color="gray"
-                onClick={() => setCardPropertiesOpened((v) => !v)}
-              >
-                <IconAdjustments size={16} />
-              </ActionIcon>
-            </Tooltip>
-          </KanbanCardProperties>
+            {cardPropertiesTrigger}
+          </CardPropertiesMenu>
         )}
 
         {onExpand && (

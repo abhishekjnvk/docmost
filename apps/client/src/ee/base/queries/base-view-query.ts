@@ -9,6 +9,7 @@ import {
   IBase,
   IBaseView,
   CalendarViewConfig,
+  KanbanViewConfigPatch,
   TimelineViewConfig,
   TimelineViewConfigPatch,
   CreateViewInput,
@@ -152,6 +153,20 @@ export function useUpdateTimelineConfig(pageId: string, viewId: string) {
         ?.views.find((v) => v.id === viewId);
       if (!view) return;
       mutate({ viewId, pageId, config: { timeline: patch } });
+    },
+    [pageId, viewId, mutate],
+  );
+}
+
+export function useUpdateKanbanConfig(pageId: string, viewId: string) {
+  const { mutate } = useUpdateViewMutation();
+  return useCallback(
+    (patch: KanbanViewConfigPatch) => {
+      const view = queryClient
+        .getQueryData<IBase>(["bases", pageId])
+        ?.views.find((v) => v.id === viewId);
+      if (!view) return;
+      mutate({ viewId, pageId, config: { kanban: patch } });
     },
     [pageId, viewId, mutate],
   );

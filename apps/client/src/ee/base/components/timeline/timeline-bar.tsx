@@ -96,7 +96,12 @@ export function TimelineBar({
           aria-hidden
         />
       )}
-      <div className={classes.barLabelLayer}>
+      <div
+        className={classes.barLabelLayer}
+        data-timeline-label
+        // the room the label may use from this bar's start to the track's end
+        style={{ width: Math.max(trackWidth - left, 0) }}
+      >
         <div className={classes.barLabel}>
           <span className={classes.barTitle}>{title}</span>
           {properties.map((property) => (

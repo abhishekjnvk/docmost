@@ -494,10 +494,9 @@ function TimelineView({
     onFetchNextPage();
   }, [lastIndex, rows.length, hasNextPage, isFetchingNextPage, onFetchNextPage]);
 
-  const bodyHeight = Math.max(
-    virtualizer.getTotalSize(),
-    scrollerSize.height - TIMELINE_AXIS_HEIGHT,
-  );
+  // The lanes end after the last row: a timeline of three tasks is three rows
+  // tall, not as tall as the window it sits in.
+  const bodyHeight = virtualizer.getTotalSize();
   const canvasStyle = {
     width: tableWidth + trackWidth,
     "--timeline-row-height": `${TIMELINE_ROW_HEIGHT}px`,

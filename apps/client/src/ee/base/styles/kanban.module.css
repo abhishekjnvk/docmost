@@ -29,7 +29,11 @@
 }
 
 .boardFullPage {
-  flex: 1;
+  /* As tall as its fullest column, not as tall as the page: a board whose
+     columns hold two cards each is a short board. It still gives way to the
+     page (and scrolls inside the columns) when the cards outgrow it. */
+  flex: 0 1 auto;
+  height: auto;
   min-height: 0;
 }
 

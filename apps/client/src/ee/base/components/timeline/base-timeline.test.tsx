@@ -343,6 +343,15 @@ describe("BaseTimeline", () => {
     expect(screen.queryByRole("button", { name: "New" })).toBeNull();
   });
 
+  it("keeps a bar to its dates and lets a long label run outside the box", () => {
+    renderTimeline();
+    // Launch is a five-day task: the box is those five days wide whatever its
+    // label needs, and the label may run on from there to the end of the track.
+    expect(bar("r1")!.style.width).toBe(`${5 * 40}px`);
+    const label = bar("r1")!.querySelector<HTMLElement>("[data-timeline-label]")!;
+    expect(label.style.width).toBe(`${2 * 730 * 40 - LAUNCH_LEFT}px`);
+  });
+
   it("leaves a row with nothing in it out of the timeline", () => {
     const empty = row("r3", {});
     renderTimeline({ rows: [launch, someday, empty] });
@@ -434,10 +443,20 @@ describe("BaseTimeline", () => {
     expect(openRow).toHaveBeenLastCalledWith("r1");
   });
 
-  it("draws the table panel down to the bottom of the timeline", () => {
+  it("ends the lanes after the last row instead of the bottom of the screen", () => {
     renderTimeline();
     const panel = document.querySelector<HTMLElement>("[data-timeline-panel]")!;
-    expect(panel.parentElement!.style.height).toBe(`${SCROLLER_HEIGHT - 52}px`);
+    // two rows plus the new-row line, not the scroller's 600px
+    expect(panel.parentElement!.style.height).toBe(`${3 * 37}px`);
+  });
+
+  it("keeps growing past the screen when the rows do", () => {
+    const many = Array.from({ length: 40 }, (_, i) =>
+      row(`r${i}`, { title: `Task ${i}`, due: { start: "2026-11-20", end: "2026-11-24" } }),
+    );
+    renderTimeline({ rows: many });
+    const panel = document.querySelector<HTMLElement>("[data-timeline-panel]")!;
+    expect(panel.parentElement!.style.height).toBe(`${41 * 37}px`);
   });
 
   it.each([

@@ -24,3 +24,18 @@ export function rowHasValues(
   const cells = row?.cells ?? {};
   return Object.values(cells).some((value) => !isEmptyCellValue(value));
 }
+
+/**
+ * Whether the row carries a title. A card view has nothing to name a title-less
+ * row with but an "Untitled" chip, which on a calendar reads as a blank record
+ * sitting on a day, so the grid leaves those out. Rows without a primary
+ * property to read are all "titled": there is nothing to be blank.
+ */
+export function rowHasTitle(
+  row: Pick<IBaseRow, "cells">,
+  titlePropertyId: string | undefined,
+): boolean {
+  if (!titlePropertyId) return true;
+  const title = row.cells[titlePropertyId];
+  return typeof title === "string" ? title.trim() !== "" : !isEmptyCellValue(title);
+}

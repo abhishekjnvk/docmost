@@ -225,6 +225,20 @@ export const KANBAN_CARD_DRAG_TYPE = "base-kanban-card";
 export const KANBAN_COLUMN_DRAG_TYPE = "base-kanban-column";
 export type KanbanColumn = { key: string; name: string; color?: string; isNoValue: boolean };
 
+/**
+ * The fields a card repeats from its row, in the order it lists them. A board
+ * keeps its own list rather than sharing `visiblePropertyIds` with the table,
+ * so the columns of one view and the cards of another do not move together. An
+ * empty list is the default: the card shows its title and nothing else.
+ */
+export type KanbanViewConfig = {
+  propertyIds?: string[];
+};
+
+export type KanbanViewConfigPatch = {
+  [K in keyof KanbanViewConfig]?: KanbanViewConfig[K] | null;
+};
+
 export type CalendarLayout = 'month' | 'week';
 
 export type CalendarViewConfig = {
@@ -272,6 +286,7 @@ export type ViewConfig = {
   hiddenChoiceIds?: string[];
   choiceOrder?: string[];
   columnWidths?: Record<string, number>;
+  kanban?: KanbanViewConfig;
   form?: FormConfig;
   calendar?: CalendarViewConfig;
   timeline?: TimelineViewConfig;
