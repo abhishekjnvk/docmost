@@ -237,7 +237,7 @@ describe("TimelineDependencyHitLayer", () => {
       clip.getAttribute("d")!.matchAll(/M(-?[\d.]+) (-?[\d.]+)h(-?[\d.]+)v(-?[\d.]+)h/g),
       ([, x, y, width, height]) => ({ x: +x, y: +y, width: +width, height: +height }),
     );
-    expect(bars).toContainEqual({ x: -80, y: 37 + 4.5, width: 480, height: 28 });
+    expect(bars).toContainEqual({ x: -80, y: 37 + 2.5, width: 480, height: 32 });
     const onBar = ({ x, y }: { x: number; y: number }) =>
       bars.some((bar) => x >= bar.x && x <= bar.x + bar.width && y >= bar.y && y <= bar.y + bar.height);
     expect(onBar({ x: 168, y: centre(1) })).toBe(true);
@@ -372,7 +372,7 @@ describe("TimelineDependencyHitLayer", () => {
     const outline = hits().querySelector('[data-dependency-bar="r2"]')!;
     expect([outline.getAttribute("x"), outline.getAttribute("y"), outline.getAttribute("width")]).toEqual([
       "200",
-      `${37 + 4.5}`,
+      `${37 + 2.5}`,
       "160",
     ]);
     cleanup();

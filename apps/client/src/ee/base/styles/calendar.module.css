@@ -304,3 +304,174 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
+/* ---------------------------------------------------------------------------
+ * @mantine/schedule surfaces
+ *
+ * The month and week layouts are library components, so their classes are
+ * global: every rule below is wrapped in :global(). What ships is legible but
+ * flat - one 1px grey border per cell makes the grid read as doubled rules,
+ * the weekday headings are body copy, and weekend and out-of-month days differ
+ * only in text colour. These restate paint only: the library positions every
+ * cell and event from percentages and its own variables, so top/left/width/
+ * height are left alone (bar the chip radius, which is a variable).
+ * ------------------------------------------------------------------------- */
+
+:global(.mantine-MonthView-monthView) {
+  border: 1px solid light-dark(#eceff3, var(--mantine-color-dark-4));
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: light-dark(#ffffff, var(--mantine-color-dark-6));
+}
+
+:global(.mantine-MonthView-monthViewWeekdays) {
+  border-bottom: 1px solid light-dark(#eceff3, var(--mantine-color-dark-4));
+}
+
+:global(.mantine-MonthView-monthViewWeekday) {
+  padding: 8px 0;
+  font-size: calc(0.6875rem * var(--mantine-scale));
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mantine-color-dimmed);
+}
+
+:global(.mantine-MonthView-monthViewDay) {
+  padding: 6px;
+  border-color: light-dark(#eef1f4, var(--mantine-color-dark-4));
+  background-color: light-dark(#ffffff, var(--mantine-color-dark-6));
+}
+
+:global(.mantine-MonthView-monthViewDay[data-weekend="true"]) {
+  background-color: light-dark(#fafbfd, var(--mantine-color-dark-7));
+}
+
+:global(.mantine-MonthView-monthViewDay[data-outside="true"]) {
+  background-color: light-dark(#fcfcfd, var(--mantine-color-dark-8));
+}
+
+:global(.mantine-MonthView-monthViewDay[data-outside="true"] .mantine-MonthView-monthViewDayLabel) {
+  color: light-dark(#b7bec7, var(--mantine-color-dark-2));
+}
+
+@media (hover: hover) {
+  :global(.mantine-MonthView-monthViewDay:hover) {
+    background-color: light-dark(#f5f7fa, var(--mantine-color-dark-5));
+  }
+}
+
+/* The today column keeps its filled day number and gains a tinted cell. */
+:global(.mantine-MonthView-monthViewDay:has(.mantine-MonthView-monthViewDayLabel[data-today])) {
+  background-color: light-dark(var(--mantine-primary-color-0), var(--mantine-color-dark-5));
+}
+
+:global(.mantine-MonthView-monthViewDayLabel) {
+  width: calc(1.5rem * var(--mantine-scale));
+  font-size: calc(0.75rem * var(--mantine-scale));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: light-dark(#41474f, var(--mantine-color-dark-1));
+}
+
+:global(.mantine-MonthView-monthViewDayLabel[data-today]) {
+  font-weight: 700;
+}
+
+/* Chips: a colour bar on the leading edge, so a day reads as a list of records
+   rather than one block of tint. */
+:global(.mantine-ScheduleEvent-event) {
+  --event-radius: 6px;
+  border-inline-start: 3px solid var(--event-color);
+  border-radius: 6px;
+  overflow: hidden;
+  transition: box-shadow 120ms ease;
+}
+
+:global(.mantine-ScheduleEvent-event .mantine-ScheduleEvent-eventInner) {
+  font-size: calc(0.75rem * var(--mantine-scale));
+  font-weight: 500;
+  padding-inline: 7px;
+  border-radius: 6px;
+}
+
+@media (hover: hover) {
+  :global(.mantine-ScheduleEvent-event:hover) {
+    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.14);
+  }
+}
+
+:global(.mantine-MoreEvents-moreEventsButton) {
+  justify-content: flex-start;
+  padding-inline: 7px;
+  border-radius: 4px;
+  font-size: calc(0.6875rem * var(--mantine-scale));
+  font-weight: 500;
+  color: var(--mantine-color-dimmed);
+}
+
+@media (hover: hover) {
+  :global(.mantine-MoreEvents-moreEventsButton:hover) {
+    color: var(--mantine-primary-color-filled);
+    background-color: light-dark(#f3f5f8, var(--mantine-color-dark-5));
+  }
+}
+
+/* Week layout: the same frame and hairline, headings small enough that the day
+   numbers lead, and an all-day band that reads as its own strip. */
+:global(.mantine-WeekView-weekView) {
+  border: 1px solid light-dark(#eceff3, var(--mantine-color-dark-4));
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: light-dark(#ffffff, var(--mantine-color-dark-6));
+}
+
+:global(.mantine-WeekView-weekViewHeader) {
+  border-bottom: 1px solid light-dark(#eceff3, var(--mantine-color-dark-4));
+}
+
+:global(.mantine-WeekView-weekViewDayWeekday) {
+  font-size: calc(0.6875rem * var(--mantine-scale));
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mantine-color-dimmed);
+}
+
+:global(.mantine-WeekView-weekViewDayNumber) {
+  font-size: calc(0.9375rem * var(--mantine-scale));
+  font-weight: 600;
+  color: light-dark(#41474f, var(--mantine-color-dark-1));
+}
+
+:global(.mantine-WeekView-weekViewDay[data-weekend="true"]) {
+  background-color: light-dark(#fafbfd, var(--mantine-color-dark-7));
+}
+
+:global(.mantine-WeekView-weekViewDaySlot) {
+  border-color: light-dark(#f1f3f6, var(--mantine-color-dark-4));
+}
+
+:global(.mantine-WeekView-weekViewSlotLabel) {
+  padding-block: 2px;
+  font-size: calc(0.6875rem * var(--mantine-scale));
+  font-variant-numeric: tabular-nums;
+  color: var(--mantine-color-dimmed);
+}
+
+:global(.mantine-WeekView-weekViewAllDaySlots) {
+  background-color: light-dark(#fbfcfd, var(--mantine-color-dark-7));
+  border-bottom: 1px solid light-dark(#eceff3, var(--mantine-color-dark-4));
+}
+
+:global(.mantine-WeekView-weekViewAllDaySlotsLabel) {
+  font-size: calc(0.6875rem * var(--mantine-scale));
+  font-weight: 500;
+  color: var(--mantine-color-dimmed);
+}
+
+:global(.mantine-WeekView-currentTimeIndicatorTimeBubble) {
+  font-size: calc(0.625rem * var(--mantine-scale));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

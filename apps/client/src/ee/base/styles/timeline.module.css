@@ -522,10 +522,13 @@
   position: absolute;
   top: calc((var(--timeline-row-height) - var(--timeline-bar-height)) / 2);
   height: var(--timeline-bar-height);
-  min-width: 8px;
+  /* The bar grows to the label it carries, so a short task still shows its
+     fields; the cap keeps it inside the canvas. */
+  min-width: max-content;
+  max-width: 100%;
   background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-6));
   border: 1px solid light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4));
-  border-radius: 8px;
+  border-radius: 10px;
   box-shadow: 0 1px 2px light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.25));
   cursor: pointer;
 }
@@ -712,13 +715,14 @@
 }
 
 .barLabelLayer {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
+  /* In the bar's flow, so the label contributes width to the bar; whatever
+     still does not fit is clipped at the bar's edge. */
+  position: static;
   display: flex;
   align-items: center;
-  width: calc(100% + var(--timeline-label-max-width));
+  width: auto;
+  height: 100%;
+  overflow: clip;
   pointer-events: none;
 }
 
@@ -727,10 +731,11 @@
   left: calc(var(--timeline-table-width) + 8px);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   flex: none;
   max-width: var(--timeline-label-max-width);
-  margin-left: 8px;
+  margin-left: 0;
+  padding: 0 10px;
   overflow: hidden;
   white-space: nowrap;
   pointer-events: auto;
@@ -738,7 +743,7 @@
 
 .barTitle {
   flex: none;
-  font-size: calc(0.8125rem * var(--mantine-scale));
+  font-size: calc(0.9375rem * var(--mantine-scale));
   font-weight: 500;
   line-height: 1.3;
 }
