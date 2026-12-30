@@ -28,13 +28,19 @@ export function useKanbanColumns(
     const validKeys = new Set([NO_VALUE_CHOICE_ID, ...choices.map((c) => c.id)]);
 
     const config = view.config;
-    const configChoiceOrder: string[] = config.choiceOrder?.length
+    const storedOrder: string[] = config.choiceOrder?.length
       ? config.choiceOrder.filter((k) => validKeys.has(k))
-      : [...(typeOptions?.choiceOrder ?? choices.map((c) => c.id)), NO_VALUE_CHOICE_ID];
+      : (typeOptions?.choiceOrder ?? choices.map((c) => c.id));
+    // The no-value column is never dropped: it is where cards that carry no
+    // value live, and an order saved without it would hide them with no way
+    // to bring the column back.
+    const columnOrder: string[] = storedOrder.includes(NO_VALUE_CHOICE_ID)
+      ? storedOrder
+      : [...storedOrder, NO_VALUE_CHOICE_ID];
 
-    const inOrder = new Set(configChoiceOrder);
+    const inOrder = new Set(columnOrder);
     const baseOrder = [
-      ...configChoiceOrder,
+      ...columnOrder,
       ...choices.map((c) => c.id).filter((id) => !inOrder.has(id)),
     ];
 

@@ -11,7 +11,7 @@ import { IBase, IBaseRow, IBaseView, FilterGroup, KANBAN_CARD_DRAG_TYPE, KANBAN_
 import { useKanbanColumns } from "@/ee/base/hooks/use-kanban-columns";
 import { useUpdateViewMutation } from "@/ee/base/queries/base-view-query";
 import { useKanbanMoveCardMutation } from "@/ee/base/queries/base-row-query";
-import { buildColumnFilter } from "@/ee/base/services/kanban-column-filter";
+import { buildColumnFilter } from "@/ee/base/services/property-value-filter";
 import { withKanbanColumnWidth } from "@/ee/base/services/kanban-column-width";
 import { resolveCardDrop } from "@/ee/base/hooks/use-kanban-card-drop";
 import { useKanbanBoardAutoScroll } from "@/ee/base/hooks/use-kanban-autoscroll";

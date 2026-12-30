@@ -66,6 +66,7 @@ import {
   ROW_UPDATE_MUTATION_KEY,
   RowUpdateContext,
 } from "@/ee/base/queries/row-update-chain";
+import { normalizeFilter } from "@/ee/base/services/normalize-filter";
 
 type RowCacheContext = {
   snapshots: [readonly unknown[], InfiniteData<IBaseRowsPage> | undefined][];
@@ -73,11 +74,7 @@ type RowCacheContext = {
 
 // An empty group filter is the draft-layer's "no predicates" marker (see use-view-draft.ts).
 // Strip it at the query boundary to keep request payloads clean and cache keys stable.
-export function normalizeFilter(filter: FilterNode | undefined): FilterNode | undefined {
-  if (!filter) return undefined;
-  if ('children' in filter && filter.children.length === 0) return undefined;
-  return filter;
-}
+export { normalizeFilter };
 
 // Pre-register the requestId as outbound so the socket echo is suppressed by useBaseSocket.
 export function newRequestId(): string {

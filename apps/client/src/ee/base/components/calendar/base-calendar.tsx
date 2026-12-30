@@ -50,6 +50,7 @@ import { orderProperties } from "@/ee/base/utils/property-order";
 import { useBaseEditable } from "@/ee/base/context/base-editable";
 import { useViewerDateContext } from "@/ee/base/hooks/use-viewer-date-context";
 import { useRowDetailModal } from "@/ee/base/hooks/use-row-detail-modal";
+import { rememberNewRow } from "@/ee/base/services/new-row-guard";
 import { RowDetailModal } from "@/ee/base/components/row-detail-modal/row-detail-modal";
 import { CalendarHeader } from "@/ee/base/components/calendar/calendar-header";
 import { CalendarMobileMonth, CalendarMonth } from "@/ee/base/components/calendar/calendar-month";
@@ -58,6 +59,7 @@ import { CalendarEmptyState } from "@/ee/base/components/calendar/calendar-empty
 import { CalendarErrorFallback } from "@/ee/base/components/calendar/calendar-error-fallback";
 import { CalendarFrame } from "@/ee/base/components/calendar/calendar-frame";
 import { CalendarSkeleton } from "@/ee/base/components/calendar/calendar-skeleton";
+import { CalendarUnscheduled } from "@/ee/base/components/calendar/calendar-unscheduled";
 import type { CalendarEventDisplay } from "@/ee/base/components/calendar/calendar-event";
 import frameClasses from "@/ee/base/styles/calendar-frame.module.css";
 
@@ -92,6 +94,7 @@ export function BaseCalendar({ base, view, pageId, embedded, viewFilter }: BaseC
       ? dateProperty.id
       : undefined;
   const primaryPropertyId = base.properties.find((p) => p.isPrimary)?.id;
+  const primaryProperty = base.properties.find((p) => p.isPrimary);
   const showWeekends = calendarConfig?.showWeekends ?? true;
 
   const [localLayout, setLocalLayout] = useState<CalendarLayout | null>(null);
@@ -286,6 +289,7 @@ export function BaseCalendar({ base, view, pageId, embedded, viewFilter }: BaseC
         {
           onSuccess: (row) => {
             queryClient.setQueryData(["base-row", row.pageId, row.id], row);
+            rememberNewRow(row);
             liveRegion.announce(
               t("Created record for {{date}}", { date: formatAnnouncedDate(value) }),
             );
@@ -409,6 +413,17 @@ export function BaseCalendar({ base, view, pageId, embedded, viewFilter }: BaseC
         embedded={embedded}
         surfaceRef={measureSurface}
         busy={isFetching}
+        banner={
+          dateProperty && kind ? (
+            <CalendarUnscheduled
+              pageId={pageId}
+              datePropertyId={dateProperty.id}
+              viewFilter={viewFilter}
+              titleProperty={primaryProperty}
+              onOpenRow={openRow}
+            />
+          ) : null
+        }
         header={
           dateProperty && (
             <CalendarHeader

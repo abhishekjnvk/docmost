@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { generateJitteredKeyBetween } from "fractional-indexing-jittered";
 import { dropTargetForElements } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 import { type IBase, type IBaseProperty, type IBaseRow, type IBaseView, type FilterGroup, type KanbanColumn as KanbanColumnType, KANBAN_CARD_DRAG_TYPE } from "@/ee/base/types/base.types";
-import { buildColumnFilter } from "@/ee/base/services/kanban-column-filter";
+import { buildColumnFilter } from "@/ee/base/services/property-value-filter";
 import { formatKanbanCount } from "@/ee/base/services/format-kanban-count";
 import {
   KANBAN_COLUMN_MAX_WIDTH,
@@ -12,6 +12,8 @@ import {
 } from "@/ee/base/services/kanban-column-width";
 import { useKanbanColumnAutoScroll } from "@/ee/base/hooks/use-kanban-autoscroll";
 import { useKanbanColumnResize } from "@/ee/base/hooks/use-kanban-column-resize";
+import { rememberNewRow } from "@/ee/base/services/new-row-guard";
+import { rowHasValues } from "@/ee/base/services/row-values";
 import { useBaseRowsQuery } from "@/ee/base/queries/base-row-query";
 import { useKanbanCreateCardMutation } from "@/ee/base/queries/base-row-query";
 import { KanbanColumnHeader } from "@/ee/base/components/kanban/kanban-column-header";
@@ -73,7 +75,7 @@ export function KanbanColumn({
     const flat: IBaseRow[] = [];
     for (const page of pages) {
       for (const row of page.items) {
-        if (!seen.has(row.id)) {
+        if (!seen.has(row.id) && rowHasValues(row)) {
           seen.add(row.id);
           flat.push(row);
         }
@@ -146,6 +148,7 @@ export function KanbanColumn({
         {
           onSuccess: (newRow) => {
             pendingScrollRef.current = placement;
+            rememberNewRow(newRow);
             onOpenRow(newRow.id);
           },
         },

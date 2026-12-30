@@ -518,6 +518,18 @@
   cursor: pointer;
 }
 
+/* A row whose date property is empty: say so instead of drawing a bare lane
+   that reads as a rendering gap. The track underneath stays interactive. */
+.noDate {
+  position: absolute;
+  left: 8px;
+  font-size: var(--mantine-font-size-xs);
+  font-style: italic;
+  color: light-dark(var(--mantine-color-gray-5), var(--mantine-color-dark-3));
+  pointer-events: none;
+  white-space: nowrap;
+}
+
 .bar {
   position: absolute;
   top: calc((var(--timeline-row-height) - var(--timeline-bar-height)) / 2);

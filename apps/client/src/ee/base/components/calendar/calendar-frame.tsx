@@ -7,6 +7,9 @@ const CALENDAR_EVENT_DRAG_TYPE = "application/json";
 type CalendarFrameProps = {
   embedded?: boolean;
   header?: ReactNode;
+  /** Rendered between the header and the measured surface, so it never eats
+   *  into the height the grid is sized from. */
+  banner?: ReactNode;
   surfaceRef?: Ref<HTMLDivElement>;
   busy?: boolean;
   children: ReactNode;
@@ -34,6 +37,7 @@ function containEventDrag(event: ReactDragEvent<HTMLDivElement>) {
 export function CalendarFrame({
   embedded,
   header,
+  banner,
   surfaceRef,
   busy,
   children,
@@ -48,6 +52,7 @@ export function CalendarFrame({
       onDrop={containEventDrag}
     >
       <div className={classes.header}>{header}</div>
+      {banner}
       <div ref={surfaceRef} className={classes.surface} aria-busy={busy || undefined}>
         {children}
       </div>

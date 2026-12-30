@@ -5,6 +5,10 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { IBase, IBaseRow } from "@/ee/base/types/base.types";
 import { queryClient } from "@/main.tsx";
+import {
+  clearNewRowGuards,
+  rememberNewRow,
+} from "@/ee/base/services/new-row-guard";
 import { RowDetailModal } from "./row-detail-modal";
 
 const mocks = vi.hoisted(() => {
@@ -13,7 +17,7 @@ const mocks = vi.hoisted(() => {
     if (String(args[0]).startsWith("[DEPRECATED] atomFamily")) return;
     warn(...args);
   };
-  return { updateRow: vi.fn(), getRowInfo: vi.fn() };
+  return { updateRow: vi.fn(), getRowInfo: vi.fn(), deleteRow: vi.fn() };
 });
 
 vi.mock("@/main.tsx", async () => {
@@ -34,7 +38,7 @@ vi.mock("@/ee/base/services/base-service", async (importOriginal) => ({
 vi.mock("@/ee/base/queries/base-row-query", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useUpdateRowMutation: () => ({ mutate: mocks.updateRow, isPending: false }),
-  useDeleteRowMutation: () => ({ mutate: vi.fn() }),
+  useDeleteRowMutation: () => ({ mutate: mocks.deleteRow }),
 }));
 
 vi.mock("@/ee/base/context/base-editable", () => ({
@@ -107,6 +111,8 @@ beforeEach(() => {
   setMediaMatch();
   mocks.updateRow.mockReset();
   mocks.getRowInfo.mockReset();
+  mocks.deleteRow.mockReset();
+  clearNewRowGuards();
   queryClient.clear();
 });
 
@@ -164,3 +170,43 @@ describe("RowDetailModal when its row leaves the list", () => {
   });
 });
 
+describe("RowDetailModal closing a card a view just created", () => {
+  function pressEscape() {
+    const title = screen.getByRole("textbox", { name: "Name" });
+    act(() => title.focus());
+    fireEvent.keyDown(title, { key: "Escape" });
+  }
+
+  it("drops it when nothing was entered", () => {
+    const onClose = vi.fn();
+    rememberNewRow(row);
+    renderModal(onClose);
+
+    pressEscape();
+
+    expect(mocks.deleteRow).toHaveBeenCalledWith({ rowId: "r1", pageId: "base-1" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps it once it holds something", () => {
+    const onClose = vi.fn();
+    rememberNewRow(row);
+    const setRows = renderModal(onClose);
+    setRows([{ ...row, cells: { p1: "Launch" } } as unknown as IBaseRow]);
+
+    pressEscape();
+
+    expect(mocks.deleteRow).not.toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves a row it did not create alone", () => {
+    const onClose = vi.fn();
+    renderModal(onClose);
+
+    pressEscape();
+
+    expect(mocks.deleteRow).not.toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});

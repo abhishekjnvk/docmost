@@ -10,6 +10,8 @@ import type {
   KanbanColumn as KanbanColumnType,
 } from "@/ee/base/types/base.types";
 
+const fixture = vi.hoisted(() => ({ rows: [] as unknown[] }));
+
 vi.mock("@/main.tsx", async () => ({
   queryClient: new (await import("@tanstack/react-query")).QueryClient(),
 }));
@@ -36,7 +38,7 @@ vi.mock("@/ee/base/services/base-service", () => ({
 vi.mock("@/ee/base/queries/base-row-query", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/ee/base/queries/base-row-query")>()),
   useBaseRowsQuery: () => ({
-    data: { pages: [{ items: [] }], pageParams: [null] },
+    data: { pages: [{ items: fixture.rows }], pageParams: [null] },
     isSuccess: true,
     hasNextPage: false,
     isFetchingNextPage: false,
@@ -163,6 +165,7 @@ const resizeHandle = () =>
   screen.getByRole("separator", { name: "Resize column" });
 
 beforeEach(() => {
+  fixture.rows = [];
   queryClient.clear();
   stubPointerEvents();
   vi.stubGlobal(
@@ -306,5 +309,27 @@ describe("kanban column width", () => {
     fireEvent.click(screen.getByText("Reset width"));
     expect(onResize).toHaveBeenLastCalledWith("todo", null);
     await waitFor(() => expect(columnWidth()).toBe(`${KANBAN_COLUMN_WIDTH}px`));
+  });
+});
+
+describe("kanban column rows", () => {
+  it("draws no card for a row with nothing in it", () => {
+    fixture.rows = [
+      { id: "blank", pageId: "base-1", cells: {}, position: "a0" },
+      { id: "filled", pageId: "base-1", cells: { title: "Launch" }, position: "a1" },
+    ];
+    renderColumn();
+
+    expect(screen.getByText("Launch")).toBeTruthy();
+    expect(screen.queryByText("Untitled")).toBeNull();
+  });
+
+  it("keeps a card whose title is empty but which does hold a value", () => {
+    fixture.rows = [
+      { id: "untitled", pageId: "base-1", cells: { status: "todo" }, position: "a0" },
+    ];
+    renderColumn();
+
+    expect(screen.getByText("Untitled")).toBeTruthy();
   });
 });

@@ -166,6 +166,9 @@ export const TimelineRow = memo(function TimelineRow({
           </Popover>
         )}
         {placeholder && <TimelinePlaceholder range={placeholder} dayToX={dayToX} />}
+        {!shown && !placeholder && (
+          <span className={classes.noDate}>{t("No date")}</span>
+        )}
         {side === "right" && reveal}
       </div>
     </div>

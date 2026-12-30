@@ -21,6 +21,8 @@ import {
   useDeleteRowMutation,
   useUpdateRowMutation,
 } from "@/ee/base/queries/base-row-query";
+import { useDiscardUntouchedRow } from "@/ee/base/hooks/use-discard-untouched-row";
+import { forgetNewRow } from "@/ee/base/services/new-row-guard";
 import { propertyMenuCloseRequestAtomFamily } from "@/ee/base/atoms/base-atoms";
 import { getDescriptor } from "@/ee/base/property-types/property-type.registry";
 import { useBaseEditable } from "@/ee/base/context/base-editable";
@@ -141,15 +143,26 @@ export function RowDetailModal({
     return () => document.removeEventListener("mousedown", handler);
   }, [openMenuId, requestMenuClose]);
 
+  // A card affordance creates the row before this modal opens; closing with
+  // nothing entered drops it again instead of leaving an empty card behind.
+  const discardUntouchedRow = useDiscardUntouchedRow(base.id);
+  const handleClose = useCallback(() => {
+    discardUntouchedRow(row);
+    onClose();
+  }, [discardUntouchedRow, row, onClose]);
+
   const hasPrev = rowIndex > 0;
   const hasNext = rowIndex >= 0 && rowIndex < rows.length - 1;
   const navigate = useCallback(
     (delta: number) => {
       if (rowIndex === -1) return;
       const next = rows[rowIndex + delta];
-      if (next) onNavigate(next.id);
+      if (next) {
+        discardUntouchedRow(row);
+        onNavigate(next.id);
+      }
     },
-    [rows, rowIndex, onNavigate],
+    [rows, rowIndex, onNavigate, discardUntouchedRow, row],
   );
 
   const handleCopyLink = useCallback(() => {
@@ -167,6 +180,7 @@ export function RowDetailModal({
       labels: { confirm: t("Delete"), cancel: t("Cancel") },
       confirmProps: { color: "red" },
       onConfirm: () => {
+        forgetNewRow(base.id, rowId);
         deleteRowMutation.mutate({ rowId, pageId: base.id });
         onClose();
       },
@@ -202,21 +216,21 @@ export function RowDetailModal({
           requestMenuClose();
           return;
         }
-        onClose();
+        handleClose();
         return;
       }
       if (openMenuId) return;
       event.preventDefault();
       navigate(event.key === "ArrowUp" ? -1 : 1);
     },
-    [opened, openMenuId, requestMenuClose, onClose, navigate],
+    [opened, openMenuId, requestMenuClose, handleClose, navigate],
   );
   useWindowEvent("keydown", handleKeyDown, { capture: true });
 
   return (
     <Modal
       opened={opened}
-      onClose={onClose}
+      onClose={handleClose}
       size="lg"
       centered
       withCloseButton={false}
@@ -290,7 +304,7 @@ export function RowDetailModal({
               <button
                 type="button"
                 className={classes.iconButton}
-                onClick={onClose}
+                onClick={handleClose}
                 aria-label={t("Close")}
               >
                 <IconX size={16} />
@@ -389,7 +403,7 @@ export function RowDetailModal({
                       <span>{t("Saving…")}</span>
                     </>
                   )}
-                  <Button size="xs" ml={4} onClick={onClose}>
+                  <Button size="xs" ml={4} onClick={handleClose}>
                     {t("Done")}
                   </Button>
                 </>

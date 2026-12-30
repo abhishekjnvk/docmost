@@ -343,6 +343,13 @@ describe("BaseTimeline", () => {
     expect(screen.queryByRole("button", { name: "New" })).toBeNull();
   });
 
+  it("leaves a row with nothing in it out of the timeline", () => {
+    const empty = row("r3", {});
+    renderTimeline({ rows: [launch, someday, empty] });
+    expect(lines()).toEqual(["r1", "r2", "new"]);
+    expect(bar("r3")).toBeNull();
+  });
+
   it("places a dated row's bar at its days and draws none for an undated row", () => {
     renderTimeline();
     const launchBar = bar("r1")!;
@@ -352,6 +359,9 @@ describe("BaseTimeline", () => {
     expect(launchBar.hasAttribute("data-clipped-end")).toBe(false);
     expect(launchBar.getAttribute("aria-label")).toMatch(/^Open Launch, /);
     expect(bar("r2")).toBeNull();
+    // the undated row keeps its lane and says why nothing is drawn on it
+    expect(within(trackOf("r2")).getByText("No date")).toBeTruthy();
+    expect(within(trackOf("r1")).queryByText("No date")).toBeNull();
   });
 
   it("formats a bar's start and end each by its own property", () => {
@@ -740,7 +750,7 @@ describe("BaseTimeline interactions", () => {
     press(source, 500, { clientY: 70 });
     movePointer(source, 500, { clientY: 119 });
     expect(document.querySelector<HTMLElement>("[data-timeline-row-drop]")!.hidden).toBe(true);
-    rerender({ rows: [launch, someday, row("r3", {})] });
+    rerender({ rows: [launch, someday, row("r3", { title: "Later" })] });
     releasePointer(scroller(), 500, { clientY: 119 });
     expect(onRowReorder).toHaveBeenCalledExactlyOnceWith("r1", "r2", "below");
   });

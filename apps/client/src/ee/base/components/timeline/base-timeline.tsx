@@ -47,6 +47,8 @@ import {
 import { orderProperties } from "@/ee/base/utils/property-order";
 import { useViewerDateContext } from "@/ee/base/hooks/use-viewer-date-context";
 import { useRowDetailModal } from "@/ee/base/hooks/use-row-detail-modal";
+import { rememberNewRow } from "@/ee/base/services/new-row-guard";
+import { rowHasValues } from "@/ee/base/services/row-values";
 import { useEscapeClose } from "@/ee/base/hooks/use-escape-close";
 import { CalendarFrame } from "@/ee/base/components/calendar/calendar-frame";
 import { CalendarEmptyState } from "@/ee/base/components/calendar/calendar-empty-state";
@@ -147,7 +149,7 @@ function TimelineView({
   base,
   view,
   pageId,
-  rows,
+  rows: allRows,
   hasNextPage,
   isFetchingNextPage,
   onFetchNextPage,
@@ -157,6 +159,8 @@ function TimelineView({
   source,
 }: TimelineViewProps) {
   const { t, i18n } = useTranslation();
+  // A row with nothing in it has no lane to draw: the table is where it shows.
+  const rows = useMemo(() => allRows.filter((row) => rowHasValues(row)), [allRows]);
   const locale = i18n.language;
   const { today, timeZone, weekStart } = useViewerDateContext();
   const queryClient = useQueryClient();
@@ -291,6 +295,7 @@ function TimelineView({
         {
           onSuccess: (row) => {
             queryClient.setQueryData(["base-row", pageId, row.id], row);
+            rememberNewRow(row);
             if (range) liveRegion.announce(t("Created record for {{date}}", { date: formatRange(range) }));
             openRowRef.current(row.id);
           },

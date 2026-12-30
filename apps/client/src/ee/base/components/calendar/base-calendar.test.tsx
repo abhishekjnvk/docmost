@@ -43,6 +43,18 @@ vi.mock("@/ee/base/services/base-service", () => ({
 vi.mock("@/ee/base/components/row-detail-modal/row-detail-modal", () => ({
   RowDetailModal: () => null,
 }));
+vi.mock("@/ee/base/queries/base-row-query", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/ee/base/queries/base-row-query")>()),
+  // The unscheduled strip runs its own row query; these tests are about the
+  // calendar window, so it stays empty here.
+  useBaseRowsQuery: () => ({
+    data: { pages: [], pageParams: [null] },
+    isSuccess: true,
+    hasNextPage: false,
+    isFetchingNextPage: false,
+    fetchNextPage: vi.fn(),
+  }),
+}));
 
 import { queryClient } from "@/main.tsx";
 import { listCalendarRows } from "@/ee/base/services/base-service";
