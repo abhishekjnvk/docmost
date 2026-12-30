@@ -51,7 +51,7 @@ import { useBaseEditable } from "@/ee/base/context/base-editable";
 import { useViewerDateContext } from "@/ee/base/hooks/use-viewer-date-context";
 import { useRowDetailModal } from "@/ee/base/hooks/use-row-detail-modal";
 import { rememberNewRow } from "@/ee/base/services/new-row-guard";
-import { RowDetailModal } from "@/ee/base/components/row-detail-modal/row-detail-modal";
+import { BaseRowDetailModal } from "@/ee/base/components/row-detail-modal/base-row-detail-modal";
 import { CalendarHeader } from "@/ee/base/components/calendar/calendar-header";
 import { CalendarMobileMonth, CalendarMonth } from "@/ee/base/components/calendar/calendar-month";
 import { CalendarWeek } from "@/ee/base/components/calendar/calendar-week";
@@ -156,7 +156,7 @@ export function BaseCalendar({ base, view, pageId, embedded, viewFilter }: BaseC
   );
   const rowsById = useMemo(() => new Map(rows.map((row) => [row.id, row])), [rows]);
 
-  const { openRowId, openRow, closeRow } = useRowDetailModal(pageId);
+  const { openRowId, openRow, closeRow, relatedRow } = useRowDetailModal(pageId);
   const modalRows = useMemo(() => {
     const rowIds = events.map((event) => event.payload.rowId);
     if (openRowId && !eventsByRowId.has(openRowId)) rowIds.push(openRowId);
@@ -445,10 +445,11 @@ export function BaseCalendar({ base, view, pageId, embedded, viewFilter }: BaseC
       >
         {content}
       </CalendarFrame>
-      <RowDetailModal
+      <BaseRowDetailModal
         base={base}
         rows={modalRows}
         openRowId={openRowId}
+        relatedRow={relatedRow}
         onClose={closeRow}
         onNavigate={handleRowNavigate}
       />

@@ -1,4 +1,5 @@
 import { MantineProvider } from "@mantine/core";
+import { MemoryRouter } from "react-router-dom";
 import { cleanup, render, screen } from "@testing-library/react";
 import type { Cell } from "@tanstack/react-table";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -67,9 +68,11 @@ describe("GridCell relation previews", () => {
   it("re-renders when only the relation preview changes", () => {
     const onCellUpdate = vi.fn();
     const ui = (relations: Record<string, RelationPreview>) => (
-      <MantineProvider>
-        <GridCell cell={makeCell(relations)} rowIndex={0} onCellUpdate={onCellUpdate} pageId="p1" />
-      </MantineProvider>
+      <MemoryRouter>
+        <MantineProvider>
+          <GridCell cell={makeCell(relations)} rowIndex={0} onCellUpdate={onCellUpdate} pageId="p1" />
+        </MantineProvider>
+      </MemoryRouter>
     );
     const { rerender } = render(ui({ rel: preview("Alpha") }));
     expect(screen.getAllByText("Alpha").length).toBeGreaterThan(0);

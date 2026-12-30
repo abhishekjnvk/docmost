@@ -27,6 +27,7 @@ vi.mock("@/ee/base/queries/base-page-resolver-query", () => ({
   useResolvedPages: () => ({ pages: new Map(), isLoading: false }),
 }));
 
+import { MemoryRouter } from "react-router-dom";
 import { CellRelation } from "./cell-relation";
 
 const property = {
@@ -47,8 +48,9 @@ const property = {
 function renderCell(relation: RelationPreview | undefined, readOnly = false) {
   const onCancel = vi.fn();
   render(
-    <MantineProvider env="test">
-      <CellRelation
+    <MemoryRouter>
+      <MantineProvider env="test">
+        <CellRelation
         value={undefined}
         property={property}
         rowId="r1"
@@ -58,8 +60,9 @@ function renderCell(relation: RelationPreview | undefined, readOnly = false) {
         onCommit={vi.fn()}
         onValueChange={vi.fn()}
         onCancel={onCancel}
-      />
-    </MantineProvider>,
+        />
+      </MantineProvider>
+    </MemoryRouter>,
   );
   return { onCancel };
 }

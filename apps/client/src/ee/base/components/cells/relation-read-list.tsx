@@ -5,6 +5,10 @@ import { useTranslation } from "react-i18next";
 import clsx from "clsx";
 import { BadgeOverflowList } from "@/ee/base/components/cells/badge-overflow";
 import { useRelationRowHref } from "@/ee/base/hooks/use-relation-row-href";
+import {
+  isPlainClick,
+  useOpenRelatedRow,
+} from "@/ee/base/hooks/use-open-related-row";
 import type { RelationPreview } from "@/ee/base/types/base.types";
 import cellClasses from "@/ee/base/styles/cells.module.css";
 
@@ -21,6 +25,7 @@ export function RelationReadList({
 }: RelationReadListProps) {
   const { t } = useTranslation();
   const rowHref = useRelationRowHref(targetBaseId);
+  const openRelatedRow = useOpenRelatedRow();
 
   if (preview?.restricted) {
     return (
@@ -54,7 +59,14 @@ export function RelationReadList({
         to={href}
         className={chipClass}
         aria-label={t("Open {{name}}", { name: titles[index] })}
-        onClick={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          // a plain click opens the record here; modifier clicks still go to
+          // the related base's page in a new tab or window
+          if (!isPlainClick(e)) return;
+          e.preventDefault();
+          e.stopPropagation();
+          openRelatedRow(targetBaseId, row.id);
+        }}
         onDoubleClick={(e) => e.stopPropagation()}
       >
         {label}

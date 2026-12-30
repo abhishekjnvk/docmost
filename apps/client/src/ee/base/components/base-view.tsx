@@ -41,7 +41,7 @@ import { BaseEmbedTitle } from "@/ee/base/components/base-embed-title";
 import { BaseTableSkeleton } from "@/ee/base/components/base-table-skeleton";
 import { TimelineSkeleton } from "@/ee/base/components/timeline/timeline-skeleton";
 import { ViewRenderer } from "@/ee/base/components/views/view-renderer";
-import { RowDetailModal } from "@/ee/base/components/row-detail-modal/row-detail-modal";
+import { BaseRowDetailModal } from "@/ee/base/components/row-detail-modal/base-row-detail-modal";
 import { useRowDetailModal } from "@/ee/base/hooks/use-row-detail-modal";
 import { BaseEditableProvider } from "@/ee/base/context/base-editable";
 import { RowExpandProvider } from "@/ee/base/context/row-expand";
@@ -406,7 +406,7 @@ function BaseViewContent({
     updateViewMutation,
   ]);
 
-  const { openRowId, openRow, closeRow } = useRowDetailModal(pageId);
+  const { openRowId, openRow, closeRow, relatedRow } = useRowDetailModal(pageId);
   // openRow's identity tracks searchParams; rows subscribe to the expand
   // context, so hand them a stable wrapper instead.
   const openRowRef = useRef(openRow);
@@ -560,10 +560,11 @@ function BaseViewContent({
             </div>
           </div>
         )}
-        <RowDetailModal
+        <BaseRowDetailModal
           base={base}
           rows={rows}
           openRowId={openRowId}
+          relatedRow={relatedRow}
           onClose={closeRow}
           onNavigate={handleRowNavigate}
         />
@@ -610,10 +611,11 @@ function BaseViewContent({
             </div>
           )}
         </RowExpandProvider>
-        <RowDetailModal
+        <BaseRowDetailModal
           base={base}
           rows={rows}
           openRowId={openRowId}
+          relatedRow={relatedRow}
           onClose={closeRow}
           onNavigate={handleRowNavigate}
         />
@@ -629,10 +631,11 @@ function BaseViewContent({
             {band}
             {viewRenderer(null)}
           </RowExpandProvider>
-          <RowDetailModal
+          <BaseRowDetailModal
             base={base}
             rows={rows}
             openRowId={openRowId}
+            relatedRow={relatedRow}
             onClose={closeRow}
             onNavigate={handleRowNavigate}
           />
@@ -653,10 +656,11 @@ function BaseViewContent({
             </>,
           )}
         </RowExpandProvider>
-        <RowDetailModal
+        <BaseRowDetailModal
           base={base}
           rows={rows}
           openRowId={openRowId}
+          relatedRow={relatedRow}
           onClose={closeRow}
           onNavigate={handleRowNavigate}
         />
@@ -673,10 +677,11 @@ function BaseViewContent({
             {viewRenderer(null)}
           </RowExpandProvider>
         </div>
-        <RowDetailModal
+        <BaseRowDetailModal
           base={base}
           rows={rows}
           openRowId={openRowId}
+          relatedRow={relatedRow}
           onClose={closeRow}
           onNavigate={handleRowNavigate}
         />
@@ -701,10 +706,11 @@ function BaseViewContent({
           </RowExpandProvider>
         </div>
       </div>
-      <RowDetailModal
+      <BaseRowDetailModal
         base={base}
         rows={rows}
         openRowId={openRowId}
+        relatedRow={relatedRow}
         onClose={closeRow}
         onNavigate={handleRowNavigate}
       />

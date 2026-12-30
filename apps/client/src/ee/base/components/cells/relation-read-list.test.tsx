@@ -1,6 +1,6 @@
 import { MantineProvider } from "@mantine/core";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ResolvedPage } from "@/ee/base/queries/base-page-resolver-query";
 
@@ -17,6 +17,7 @@ vi.mock("@/ee/base/queries/base-page-resolver-query", () => ({
 }));
 
 import { RelationReadList } from "./relation-read-list";
+import { isPlainClick } from "@/ee/base/hooks/use-open-related-row";
 
 beforeAll(() => {
   window.matchMedia ??= ((query: string) => ({
@@ -40,11 +41,21 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+// Records the url the modal opens from, so a chip click can be asserted.
+let search = "";
+function LocationSpy() {
+  search = useLocation().search;
+  return null;
+}
+
 const renderList = (preview: Parameters<typeof RelationReadList>[0]["preview"]) =>
   render(
-    <MantineProvider>
-      <RelationReadList preview={preview} targetBaseId="b2" />
-    </MantineProvider>,
+    <MemoryRouter>
+      <LocationSpy />
+      <MantineProvider>
+        <RelationReadList preview={preview} targetBaseId="b2" />
+      </MantineProvider>
+    </MemoryRouter>,
   );
 
 describe("RelationReadList", () => {
@@ -112,5 +123,65 @@ describe("RelationReadList", () => {
 
     expect(onClick).not.toHaveBeenCalled();
     expect(onDoubleClick).not.toHaveBeenCalled();
+  });
+
+  it("opens the related record in place on a plain click", () => {
+    resolved.pages = new Map([
+      [
+        "b2",
+        {
+          id: "b2",
+          slugId: "s2",
+          title: "Projects",
+          icon: null,
+          spaceId: "sp",
+          space: { id: "sp", slug: "eng", name: "Engineering" },
+        },
+      ],
+    ]);
+    const onClick = vi.fn();
+    search = "";
+    render(
+      <MemoryRouter initialEntries={["/s/eng/p/this-base"]}>
+        <LocationSpy />
+        <MantineProvider>
+          <div onClick={onClick}>
+            <RelationReadList
+              preview={{ count: 1, rows: [{ id: "a", title: "Alpha" }] }}
+              targetBaseId="b2"
+            />
+          </div>
+        </MantineProvider>
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole("link", { name: "Open Alpha" }));
+
+    // the modal opens over this page instead of navigating to the other base
+    expect(search).toBe("?row=a&rowBase=b2");
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+});
+
+describe("isPlainClick", () => {
+  const base = {
+    button: 0,
+    metaKey: false,
+    ctrlKey: false,
+    shiftKey: false,
+    altKey: false,
+  };
+
+  it("is a plain left click", () => {
+    expect(isPlainClick(base)).toBe(true);
+  });
+
+  it("leaves new-tab and middle clicks to the browser", () => {
+    expect(isPlainClick({ ...base, metaKey: true })).toBe(false);
+    expect(isPlainClick({ ...base, ctrlKey: true })).toBe(false);
+    expect(isPlainClick({ ...base, shiftKey: true })).toBe(false);
+    expect(isPlainClick({ ...base, altKey: true })).toBe(false);
+    expect(isPlainClick({ ...base, button: 1 })).toBe(false);
   });
 });

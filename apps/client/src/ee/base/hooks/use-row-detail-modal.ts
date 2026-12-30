@@ -4,11 +4,18 @@ import { useSearchParams } from "react-router-dom";
 const PARAM = "row";
 const BASE_PARAM = "rowBase";
 
+export type RelatedRowTarget = { baseId: string; rowId: string };
+
 export function useRowDetailModal(baseId: string) {
   const [searchParams, setSearchParams] = useSearchParams();
   const rowParam = searchParams.get(PARAM);
-  const openRowId =
-    rowParam && searchParams.get(BASE_PARAM) === baseId ? rowParam : null;
+  const baseParam = searchParams.get(BASE_PARAM);
+  const openRowId = rowParam && baseParam === baseId ? rowParam : null;
+  // A row of another base, opened from a relation chip on this page.
+  const relatedRow: RelatedRowTarget | null =
+    rowParam && baseParam && baseParam !== baseId
+      ? { baseId: baseParam, rowId: rowParam }
+      : null;
 
   const openRow = useCallback(
     (rowId: string, options?: { replace?: boolean }) => {
@@ -29,5 +36,5 @@ export function useRowDetailModal(baseId: string) {
     setSearchParams(next, { replace: false });
   }, [searchParams, setSearchParams]);
 
-  return { openRowId, openRow, closeRow };
+  return { openRowId, openRow, closeRow, relatedRow };
 }

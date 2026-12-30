@@ -38,6 +38,8 @@ type RowDetailModalProps = {
   openRowId: string | null;
   onClose: () => void;
   onNavigate: (rowId: string) => void;
+  /** Where "Copy link" points; the current URL when the record owns the page. */
+  pageUrl?: string | null;
 };
 
 export function RowDetailModal({
@@ -46,6 +48,7 @@ export function RowDetailModal({
   openRowId,
   onClose,
   onNavigate,
+  pageUrl,
 }: RowDetailModalProps) {
   const { t } = useTranslation();
   const canEdit = useBaseEditable();
@@ -166,9 +169,10 @@ export function RowDetailModal({
   );
 
   const handleCopyLink = useCallback(() => {
-    clipboard.copy(window.location.href);
+    // a record of another base opened in place still copies its own page url
+    clipboard.copy(pageUrl ?? window.location.href);
     notifications.show({ message: t("Link copied") });
-  }, [clipboard, t]);
+  }, [clipboard, pageUrl, t]);
 
   const handleDeleteRecord = useCallback(() => {
     if (!row) return;

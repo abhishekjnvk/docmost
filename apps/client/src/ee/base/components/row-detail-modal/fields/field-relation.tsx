@@ -9,6 +9,10 @@ import { RelationPicker } from "@/ee/base/components/cells/relation-picker";
 import { RelationReadList } from "@/ee/base/components/cells/relation-read-list";
 import { useRelationRowHref } from "@/ee/base/hooks/use-relation-row-href";
 import {
+  isPlainClick,
+  useOpenRelatedRow,
+} from "@/ee/base/hooks/use-open-related-row";
+import {
   useRelationRowsInfiniteQuery,
   useUpdateRelationLinksMutation,
 } from "@/ee/base/queries/base-relation-query";
@@ -32,6 +36,7 @@ export function FieldRelation({ property, rowId, readOnly, preview }: FieldRelat
   const moreRef = useRef<HTMLButtonElement>(null);
   const addLinkRef = useRef<HTMLButtonElement>(null);
   const rowHref = useRelationRowHref(targetBaseId);
+  const openRelatedRow = useOpenRelatedRow();
   const updateLinks = useUpdateRelationLinksMutation(property.pageId);
   const list = useRelationRowsInfiniteQuery({
     pageId: property.pageId,
@@ -101,7 +106,14 @@ export function FieldRelation({ property, rowId, readOnly, preview }: FieldRelat
                 to={href}
                 className={clsx(cellClasses.pagePillText, classes.fieldChipLink)}
                 aria-label={t("Open {{name}}", { name: title })}
-                onClick={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  // a plain click swaps this record for the related one in the
+                  // same modal; modifier clicks open the other base's page
+                  if (!isPlainClick(e)) return;
+                  e.preventDefault();
+                  openRelatedRow(targetBaseId, row.id);
+                }}
               >
                 {title}
               </Link>

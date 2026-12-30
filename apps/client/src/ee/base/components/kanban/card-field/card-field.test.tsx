@@ -113,14 +113,16 @@ describe("CardField", () => {
     expect(onOpen).not.toHaveBeenCalled();
     cleanup();
     render(
-      <MantineProvider>
-        <CardField
-          property={relation}
-          value={undefined}
-          pageId="base-1"
-          relation={{ count: 0, rows: [], restricted: true }}
-        />
-      </MantineProvider>,
+      <MemoryRouter>
+        <MantineProvider>
+          <CardField
+            property={relation}
+            value={undefined}
+            pageId="base-1"
+            relation={{ count: 0, rows: [], restricted: true }}
+          />
+        </MantineProvider>
+      </MemoryRouter>,
     );
     expect(screen.getByText("No access")).toBeTruthy();
   });
