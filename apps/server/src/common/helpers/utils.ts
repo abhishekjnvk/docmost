@@ -14,6 +14,10 @@ export async function comparePasswordHash(
   plainPassword: string,
   passwordHash: string,
 ): Promise<boolean> {
+  // federated (SSO/SCIM) users have no local password hash
+  if (!plainPassword || !passwordHash) {
+    return false;
+  }
   return bcrypt.compare(plainPassword, passwordHash);
 }
 

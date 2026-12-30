@@ -177,7 +177,9 @@ export class UserRepo {
       name:
         insertableUser.name || insertableUser.email.split('@')[0].toLowerCase(),
       email: insertableUser.email.toLowerCase(),
-      password: await hashPassword(insertableUser.password),
+      password: insertableUser.password
+        ? await hashPassword(insertableUser.password)
+        : null,
       locale: opts?.locale ?? 'en-US',
       role: insertableUser?.role,
       lastLoginAt: new Date(),
